@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -53,3 +53,10 @@ jobs:
           name: TestApp-unsigned-ipa
           path: TestApp.ipa
           if-no-files-found: error
+
+      - name: Publish IPA to GitHub Release (direct link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --title "TestApp 1.0 (unsigned IPA)" --notes "Unsigned IPA built by GitHub Actions. Sign with Sideloadly on Windows."
+          gh release upload v1.0 TestApp.ipa --clobber
